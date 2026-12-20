@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>COLLAR·3D</title>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<style>
+:root{--bg:#030a16;--panel:rgba(8,24,48,.78);--panel2:rgba(10,30,60,.55);--line:rgba(56,189,248,.18);--line2:rgba(56,189,248,.4);
+ --ink:#d8ecff;--mute:#7f9cbf;--cy:#22d3ee;--cy2:#38bdf8;--ok:#2ee59d;--warn:#ffb020;--bad:#ff4d6d;--info:#8b7bff;--org:#ff7a1a;--sus:#2dd4bf;
+ --hd:'Orbitron','Bahnschrift','Segoe UI',sans-serif;--tx:'Rajdhani','Bahnschrift','Segoe UI',sans-serif;--mo:'JetBrains Mono',Consolas,monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--tx);font-size:14.5px;overflow:hidden}
+body{background:radial-gradient(1100px 600px at 75% -10%,rgba(34,211,238,.10),transparent 60%),var(--bg)}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(56,189,248,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.045) 1px,transparent 1px);background-size:44px 44px}
+.app{position:relative;display:grid;grid-template-rows:auto 1fr auto;height:100vh}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 22px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(6,20,42,.95),rgba(3,10,22,.85))}
+.brand{display:flex;gap:14px;align-items:center}.brand canvas{width:58px;height:58px}
+.brand h1{margin:0;font-family:var(--hd);font-weight:900;letter-spacing:.42em;font-size:24px;color:var(--cy);text-shadow:0 0 14px rgba(34,211,238,.55)}
+.brand .s{font-weight:700;font-size:14px;color:#eaf6ff}.brand .m{font-family:var(--mo);font-size:11px;color:var(--mute);margin-top:2px}
+.hr{display:flex;gap:16px;align-items:center}
+.pill{font-family:var(--hd);font-size:10.5px;letter-spacing:.18em;padding:8px 14px;border-radius:20px;border:1px solid;display:flex;gap:8px;align-items:center;color:var(--ok)}
+.pill i{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;animation:bl 1.6s infinite}@keyframes bl{50%{opacity:.25}}
+.clock{text-align:right}.clock b{font-family:var(--mo);font-size:24px;color:#f2fbff}.clock div{font-family:var(--mo);font-size:10.5px;color:var(--mute);letter-spacing:.2em}
+.chipbtn{font-family:var(--hd);font-size:11px;letter-spacing:.2em;padding:11px 16px;border-radius:6px;background:linear-gradient(90deg,#22d3ee,#38bdf8);color:#03203a;font-weight:700;box-shadow:0 0 18px rgba(34,211,238,.45)}
+main{display:grid;grid-template-columns:430px 1fr;gap:16px;padding:14px 18px;min-height:0}
+.col{min-height:0;display:flex;flex-direction:column}
+.sect{font-family:var(--hd);font-size:11px;letter-spacing:.34em;color:var(--cy);margin:2px 0 10px;display:flex;align-items:center;gap:12px}
+.sect:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.scroll{overflow:auto;padding-right:6px;flex:1;min-height:0}
+.scroll::-webkit-scrollbar{width:8px}.scroll::-webkit-scrollbar-thumb{background:rgba(56,189,248,.25);border-radius:4px}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.card:before,.card:after{content:"";position:absolute;width:12px;height:12px;border:2px solid var(--cy);opacity:.5}
+.card:before{top:-1px;left:-1px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}.card:after{bottom:-1px;right:-1px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.step{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:34px;height:34px;border-radius:8px;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-family:var(--hd);font-size:11px;color:var(--ok);background:rgba(46,229,157,.06)}
+.step h3{margin:0;font-size:15.5px;color:#fff}.step .d{font-size:12.5px;color:var(--mute);margin:2px 0 8px;line-height:1.35}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+button.b{background:rgba(34,211,238,.08);border:1px solid var(--line2);color:#eaf6ff;border-radius:6px;padding:7px 12px;font-family:var(--tx);font-weight:700;font-size:13px;cursor:pointer}
+button.b:hover{background:rgba(34,211,238,.18);box-shadow:0 0 10px rgba(34,211,238,.3)}
+button.b.sm{padding:4px 9px;font-size:12px}
+.path{font-family:var(--mo);font-size:11.5px;background:#020a16;border:1px solid var(--line);border-radius:6px;padding:7px 10px;color:#cfe6ff;word-break:break-all;display:flex;gap:8px;align-items:center}
+.path:before{content:"●";color:var(--ok)}.path.empty{color:#4f6f93}.path.empty:before{color:#4f6f93}
+.list{max-height:130px;overflow:auto}.list .it{display:flex;justify-content:space-between;gap:8px;font-family:var(--mo);font-size:11px;padding:4px 6px;border-bottom:1px solid rgba(56,189,248,.08)}
+.list .it span{word-break:break-all}.list .it a{color:var(--bad);cursor:pointer;flex:none}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;border:0;color:var(--mute);padding:6px 12px;font-family:var(--tx);font-weight:700;font-size:13px;cursor:pointer}
+.seg button.on{background:rgba(34,211,238,.18);color:#fff;box-shadow:inset 0 -2px 0 var(--cy)}
+label.ck{display:flex;gap:8px;align-items:center;font-size:13.5px;cursor:pointer}label.ck input{width:16px;height:16px;accent-color:#22d3ee}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px}
+.grid label{display:flex;flex-direction:column;gap:3px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:700}
+.grid input,.grid select{background:#04152b;color:#eaf6ff;border:1px solid var(--line2);border-radius:6px;padding:6px 9px;font-family:var(--mo);font-size:12.5px;width:100%}
+.dis{opacity:.4;pointer-events:none}
+.go{margin-top:10px;width:100%;padding:16px;border:0;border-radius:8px;font-family:var(--hd);font-size:13px;letter-spacing:.32em;font-weight:900;color:#03203a;cursor:pointer;
+ background:linear-gradient(90deg,#22d3ee,#8b7bff);box-shadow:0 0 22px rgba(34,211,238,.45)}
+.go:disabled{filter:grayscale(.7);opacity:.6;cursor:wait}
+.top{display:grid;grid-template-columns:330px 1fr;gap:14px}
+.globe{height:240px;padding:0;overflow:hidden;background:radial-gradient(circle,rgba(255,122,26,.10),transparent 55%),#020815}
+.globe canvas{width:100%;height:100%;display:block}
+.globe .t{position:absolute;font-family:var(--hd);font-size:9px;letter-spacing:.22em;color:var(--cy)}.globe .tl{top:9px;left:11px}.globe .br{bottom:9px;right:11px}
+.steps{display:flex;justify-content:space-between;position:relative;padding:14px 20px 2px}
+.steps:before{content:"";position:absolute;left:44px;right:44px;top:32px;height:2px;background:rgba(56,189,248,.25)}
+.steps .bar{position:absolute;left:44px;top:32px;height:2px;background:linear-gradient(90deg,var(--cy),var(--cy2));box-shadow:0 0 10px rgba(34,211,238,.7);width:0;transition:width .5s}
+.st{position:relative;text-align:center;width:96px;font-size:12px;color:#9fbfe0;font-weight:700}
+.st b{display:flex;margin:0 auto 8px;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;font-family:var(--hd);font-size:12px;background:#04192e;border:2px solid rgba(56,189,248,.35);color:#9fbfe0;transition:.3s}
+.st.on b{border-color:var(--cy);color:#fff;box-shadow:0 0 14px rgba(34,211,238,.7);background:radial-gradient(circle,#0e3a5a,#04192e)}
+.status{display:flex;gap:12px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);margin-top:10px}
+.status .dot{width:12px;height:12px;border-radius:50%;background:currentColor;box-shadow:0 0 12px currentColor;flex:none}
+.status .big{font-weight:700;font-size:15px}.status .s{font-family:var(--mo);font-size:11px;color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.kpi{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cy);border-radius:8px;padding:10px 12px}
+.kpi .l{font-family:var(--hd);font-size:9px;letter-spacing:.2em;color:#bcd7f2}.kpi .v{font-family:var(--mo);font-size:26px;font-weight:600;margin:3px 0 1px;color:var(--cy)}.kpi .s{font-size:12px;color:var(--mute)}
+.kpi.ok{border-left-color:var(--ok)}.kpi.ok .v{color:var(--ok)}.kpi.wa{border-left-color:var(--warn)}.kpi.wa .v{color:var(--warn)}
+.kpi.ba{border-left-color:var(--bad)}.kpi.ba .v{color:var(--bad)}.kpi.in{border-left-color:var(--info)}.kpi.in .v{color:#b4a9ff}.kpi.su{border-left-color:var(--sus)}.kpi.su .v{color:var(--sus)}
+.bottom{display:grid;grid-template-columns:1.25fr 1fr;gap:14px;min-height:0;flex:1}
+.bottom .card{display:flex;flex-direction:column;min-height:0;margin:0}
+.console{flex:1;min-height:160px;overflow:auto;font-family:var(--mo);font-size:11.8px;line-height:1.65;background:#020a16;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.console .t{color:#4f6f93}.console .ok{color:var(--ok)}.console .wa{color:var(--warn)}.console .er{color:var(--bad)}.console .hd{color:var(--cy)}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.hdr h3{margin:0;font-family:var(--hd);font-size:11px;letter-spacing:.24em}
+.dl{display:flex;align-items:center;gap:10px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;margin-bottom:7px;background:var(--panel2)}
+.dl .ic{font-family:var(--hd);font-size:8.5px;width:40px;height:28px;border:1px solid currentColor;border-radius:5px;display:flex;align-items:center;justify-content:center;flex:none}
+.dl .n{flex:1;font-weight:700}
+.empty{color:#4f6f93;font-size:13px;padding:8px}
+footer{display:flex;justify-content:space-between;padding:7px 22px;border-top:1px solid var(--line);font-family:var(--mo);font-size:10.5px;color:#4f6f93}
+</style></head>
+<body><div class="app">
+<header>
+  <div class="brand"><canvas id="g-mini"></canvas><div><h1>COLLAR·3D</h1>
+    <div class="s">Sistema de Validación de Collares de Sondajes · Minera Chinalco Perú S.A.</div>
+    <div class="m">QA/QC Collar · Programado vs. Ejecutado · Longitud · Certificados (control de copiado) · Integridad · <span id="ver">v2.0</span></div></div></div>
+  <div class="hr"><div class="pill" id="pill"><i></i><span id="pill-t">MOTOR EN LÍNEA</span></div>
+    <div class="clock"><b id="clk">--:--:--</b><div id="clkd">LIMA</div></div><div class="chipbtn">ÁREA DE GEOLOGÍA</div></div>
+</header>
+<main>
+<!-- ============================ CONFIGURACIÓN ============================ -->
+<div class="col"><div class="sect">CONFIGURACIÓN</div><div class="scroll" id="cfg">
+  <div class="card step"><div class="num">01</div><div style="flex:1"><h3>Programa de sondajes · Plan DDH</h3>
+    <div class="d">p. ej. DDH_Avance_Plan_MREDP_2026_v5.xlsx · hoja DDH: DDHID, PLAT, ESTE, NORTE, ELEV, LENGTH, DIP, AZIMUTH · las plataformas sin DDHID se reportan como pendientes</div>
+    <div class="row"><button class="b" data-pick="plan">📋 Seleccionar Plan / programa…</button></div><div class="path empty" id="p-plan">sin seleccionar</div></div></div>
+
+  <div class="card step"><div class="num">02</div><div style="flex:1"><h3>Collar master · ejecutado</h3>
+    <div class="d">CSV / Excel: HOLEID, EAST, NORTH, RL, DEPTH · PDF: certificados con Sondaje, Este, Norte, Cota</div>
+    <div class="row"><div class="seg" id="seg-fc"><button data-v="CSV" class="on">CSV</button><button data-v="Excel">Excel</button><button data-v="PDF">PDF</button></div>
+      <button class="b" data-pick="collar">📍 Seleccionar collar…</button><button class="b sm" data-clear="collar">✕ Quitar</button></div>
+    <div class="list" id="l-collar"></div></div></div>
+
+  <div class="card step"><div class="num">03</div><div style="flex:1"><h3>Certificados · control de copiado</h3>
+    <div class="d">Compara cada collar del collar master con su certificado para confirmar que las coordenadas se copiaron bien. Masiva: varios archivos, .zip o carpetas (recorre subcarpetas) · Individual: un archivo</div>
+    <label class="ck"><input type="checkbox" id="validar_cert" checked> Validar collar ejecutado vs certificados</label>
+    <div id="cert-box"><div class="row"><div class="seg" id="seg-fct"><button data-v="PDF">PDF</button><button data-v="Excel">Excel</button><button data-v="CSV" class="on">CSV</button></div>
+      <div class="seg" id="seg-mc"><button data-v="Masiva" class="on">Masiva</button><button data-v="Individual">Individual</button></div></div>
+      <div class="row"><button class="b" data-pick="cert">🗂 Seleccionar archivos / ZIP…</button><button class="b" data-pick="cert-folder" id="b-cert-folder">📁 Carpeta…</button><button class="b sm" data-clear="cert">Limpiar</button></div>
+      <div class="list" id="l-cert"></div><div class="d" id="n-cert" style="margin:4px 0 0"></div></div></div></div>
+
+  <div class="card step"><div class="num">04</div><div style="flex:1"><h3>Topografía DXF <span style="color:var(--mute);font-size:12px">(opcional)</span></h3>
+    <div class="d">Curvas de nivel o TIN · se dibuja en la vista en planta y 3D, con check para mostrar u ocultar</div>
+    <label class="ck"><input type="checkbox" id="cargar_topo"> Cargar topografía</label>
+    <div id="topo-box" class="dis"><div class="row"><button class="b" data-pick="topo">🗺 Seleccionar DXF…</button><button class="b sm" data-clear="topo">✕</button></div><div class="path empty" id="p-topo">sin seleccionar</div></div></div></div>
+
+  <div class="card step"><div class="num">05</div><div style="flex:1"><h3>Conformes con sustento <span style="color:var(--mute);font-size:12px">(opcional)</span></h3>
+    <div class="d">CSV exportado del dashboard (botón «Exportar sustentos»): los DDH marcados ✔ pasan a CONFORME C/ SUSTENTO en el Excel, el informe y el dashboard</div>
+    <div class="row"><button class="b" data-pick="sust">✔ Seleccionar sustentos…</button><button class="b sm" data-clear="sust">✕</button></div><div class="path empty" id="p-sust">sin seleccionar</div></div></div>
+
+  <div class="card step"><div class="num">06</div><div style="flex:1"><h3>Salida</h3><div class="d">Dashboard HTML · Excel de auditoría · informe Word · presentación PPT · log</div>
+    <div class="row"><button class="b" data-pick="out">📁 Carpeta de salida…</button></div><div class="path empty" id="p-out">sin seleccionar</div></div></div>
+
+  <div class="card step"><div class="num">07</div><div style="flex:1"><h3>Parámetros operativos</h3><div class="d">Tolerancias y datos del reporte</div>
+    <div class="grid">
+      <label>Tol. programa (± m)<input id="tol_plan" type="number" step="0.5" value="15"></label>
+      <label>Tol. longitud (± %)<input id="tol_len" type="number" step="1" value="10"></label>
+      <label>Tol. copiado cert. (± m)<input id="tol_cert" type="number" step="0.01" value="0.01"></label>
+      <label>Decimales<select id="dec"><option>0</option><option>1</option><option selected>2</option><option>3</option></select></label>
+      <label>Collares superpuestos (m)<input id="tol_dup" type="number" step="0.5" value="2"></label>
+      <label>Equidistancia DXF (m, 0 = todas)<input id="topo_eq" type="number" step="1" value="0"></label>
+      <label>Capas DXF (coma)<input id="topo_capas" type="text" placeholder="todas"></label>
+      <label>Máx. vértices DXF<input id="topo_max" type="number" step="5000" value="60000"></label>
+      <label>Proyecto<input id="proyecto" type="text" value="MREDP 2026"></label>
+      <label>Autor<input id="autor" type="text" value="Área de Geología"></label>
+    </div>
+    <div class="row" style="margin-top:10px;flex-direction:column;align-items:flex-start;gap:6px">
+      <label class="ck"><input type="checkbox" id="pair_ids" checked> Emparejar IDs con error de digitación (p. ej. MR26093-1 → MR26093-11)</label>
+      <label class="ck"><input type="checkbox" id="reports" checked> Generar informe Word y presentación PPT</label>
+      <label class="ck"><input type="checkbox" id="offline" checked> Dashboard HTML offline (funciona sin internet, +4 MB)</label></div></div></div>
+</div>
+<button class="go" id="go">▶ INICIAR VALIDACIÓN</button></div>
+
+<!-- ============================ CENTRO DE CONTROL ============================ -->
+<div class="col"><div class="sect">CENTRO DE CONTROL</div>
+  <div class="top">
+    <div class="card globe"><canvas id="g-hero"></canvas><div class="t tl">◢ MINA TOROMOCHO · MINERA CHINALCO PERÚ</div><div class="t br">MOTOR EN LÍNEA ◣</div></div>
+    <div class="card" style="margin:0"><div class="steps"><div class="bar" id="bar"></div>
+      <div class="st" id="s1"><b>1</b>Entradas</div><div class="st" id="s2"><b>2</b>Lectura</div><div class="st" id="s3"><b>3</b>Ejecutado · Programa</div>
+      <div class="st" id="s4"><b>4</b>Validaciones</div><div class="st" id="s5"><b>5</b>Entregables</div></div>
+      <div class="status" id="status" style="color:var(--cy)"><div class="dot"></div><div><div class="big" id="st-big">Listo para validar</div><div class="s" id="st-s">Selecciona el programa (01), el collar (02), los certificados (03) y la salida (06).</div></div></div></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="bottom">
+    <div class="card"><div class="hdr"><h3>▤ REGISTRO DE OPERACIONES</h3><button class="b sm" id="clr">Limpiar</button></div><div class="console" id="console"></div></div>
+    <div class="card"><div class="hdr"><h3>⬡ ENTREGABLES</h3><button class="b sm" id="open-dir">Abrir carpeta</button></div><div id="deliv" style="overflow:auto"><div class="empty">Los entregables aparecerán aquí al terminar la validación.</div></div></div>
+  </div>
+</div>
+</main>
+<footer><span>COLLAR·3D <span id="ver2">v2.0</span> · Motor de validación · Programa · Collar master · Certificados · Topografía</span><span>Geología de Recursos · Minera Chinalco Perú · Uso interno</span></footer>
+</div>
+<script>
+const D={land:"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHwAfvAAAAAAAAAAAAAAAAAAAAAAAAx37///+AAAAAGoABAAAAAAAAAAAAAIe8P///wAA8AAAAAA0AAAAAAAAAAAwADw////4AAIAAAAAAHAAAAAAAAAAALivwAf//wAAAAADAAP/wAHIAAAAAADsj38AH/+gAAAAAEAH///OAAAAgBgAAfw3/gB/+gAAAgAMHe///+/9gBAP/7/nbdrwD/+AAAH/Ag7H////////8H//////g8H/gAAAf/6//f////////Mf/////9H4D4A+AA+ev///////////AP/////4A0B4AAAD5/////////////Af1////gHgA4AAAP5///////////LwAHgD///gH0AAAAAG4/////////+AMAABAC///4D+AAAAGCx/////////4A4AAAAB////n/gAAAOCR/////////4A4AAAAAf///3/wAAAbH//////////9AgAAAAAP/////gAAADf//////////9AAAAAAAF////0YAAAB///////////8AAAAAAAD////8EAAAB///v///////5AAAAAAAD////+AAAAB/f5f///////wAAAAAAAD////gAAAAfxnwP///////jgAAAAAAD///+AAAAAPCb3///////+AAAAAAAAD///8AAAAAfCJf//////+ECAAAAAAAB///8AAAAAGDRf///////mMAAAAAAAA///8AAAAAH+Ai///////E8AAAAAAAAf//wAAAAAP/AA///////BgAAAAAAAAP//gAAAAAf/73///////gAAAAAAAAAD/AQAAAAAf//9/f/////gAAAAAAAAAF+AQAAAAB///+/n/////AAAAAAAAAAC+AAAAAAB///+fwH///+AAAAAAAAAAAeAwAAAAD////f/D///8gAAAAAAAAAAeGEAAAAD////v+B/j/AAAAAAAAAAAAPMAwAAAD////n+AfB+gAAAAAAAAAAAD8AAAAAD////34AeBfAgAAAAAAAAAAAPAAAAAH////3gAcAfAgAAAAAAAAAAADAAAAAD////6AAcAfgwAAAAAAAAAAABBwAAAD////8wAMATAIAAAAAAAAAAAAr/AAAB/////gAIASAAAAAAAAAAAAAAH/gAAA/////gACAAAIAAAAAAAAAAAAH/8AAAYH///AAAAsGAAAAAAAAAAAAAH/+AAAAB//+AAAAUOAAAAAAAAAAAAAP/+AAAAB//8AAAAc+gAAAAAAAAAAAAP//gAAAD//4AAAAMeBgAAAAAAAAAAAP//8AAAB//wAAAAGdCuAAAAAAAAAAAf///AAAA//wAAAACAAHgAAAAAAAAAAP///gAAA//wAAAAB4AHggAAAAAAAAAH///AAAAf/wAAAAACIDQIAAAAAAAAAH//+AAAAf/wAAAAAAAAAAAAAAAAAAAD//+AAAA//wgAAAAABxAAAAAAAAAAAD//8AAAA//wgAAAAAHxgBAAAAAAAAAA//8AAAA//zgAAAAAf/gAAAAAAAAAAAf/8AAAA//DgAAAAAf/gAAAAAAAAAAAf/8AAAAf/DAAAAAD//4CAAAAAAAAAAf/wAAAAf/DAAAAAH//4AAAAAAAAAAAf/AAAAAf+DAAAAAH//8AAAAAAAAAAAf/AAAAAP8AAAAAAH//+AAAAAAAAAAA/+AAAAAP8AAAAAAH//+AAAAAAAAAAA/8AAAAAH4AAAAAAD//+AAAAAAAAAAA/8AAAAAHwAAAAAADwf8AAAAAAAAAAA/gAAAAAAAAAAAAACAP4AAAAAAAAAAB/wAAAAAAAAAAAAAAAD4AEAAAAAAAAB+AAAAAAAAAAAAAAAAAAAGAAAAAAAAB6AAAAAAAAAAAAAAAAAwAMAAAAAAAAA8AAAAAAAAAAAAAAAAAQAYAAAAAAAAB4AAAAAAAAAAAAAAAAAAAwAAAAAAAAB4AAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAACAAAAAAAAAAAAAAAAADgAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAMAAAAAAAAA8AAf/8d/AAAAAAAAAAAAkAAAAAAACP/+H//////AAAAAAAAAAA+AAAAIf////+////////AAAAAAAOMKPAAAB///////////////gAAAH/8D//8AAAH//////////////4AAAF/////8AAAP///////////////4AAIf/////gwBwf///////////////4AAAH//////AAD////////////////wAAA///////+f//////////////////A/wH///////////////////////////////////////////////////////////////////////////////////////"};
+const LAND=(function(){const s=atob(D.land),pts=[];for(let i=0;i<s.length;i++){const b=s.charCodeAt(i);
+  for(let k=0;k<8;k++){if((b>>(7-k))&1){const idx=i*8+k,r=Math.floor(idx/180),c=idx%180;
+    const la=(89-2*r)*Math.PI/180,lo=(-179+2*c)*Math.PI/180;pts.push([Math.cos(la)*Math.cos(lo),Math.sin(la),-Math.cos(la)*Math.sin(lo)]);}}}return pts;})();
+const GRAT=(function(){const p=[];for(let la=-60;la<=60;la+=30)for(let lo=0;lo<360;lo+=3){const a=la*Math.PI/180,o=lo*Math.PI/180;p.push([Math.cos(a)*Math.cos(o),Math.sin(a),-Math.cos(a)*Math.sin(o)]);}
+  for(let lo=0;lo<360;lo+=30)for(let la=-87;la<=87;la+=3){const a=la*Math.PI/180,o=lo*Math.PI/180;p.push([Math.cos(a)*Math.cos(o),Math.sin(a),-Math.cos(a)*Math.sin(o)]);}return p;})();
+/* Mina Toromocho (Morococha, Yauli, Junín) · 11°36′S 76°08′W */
+const SITE=(function(){const a=-11.60*Math.PI/180,o=-76.13*Math.PI/180;return [Math.cos(a)*Math.cos(o),Math.sin(a),-Math.cos(a)*Math.sin(o)];})();
+const LOCK=Math.atan2(SITE[0],SITE[2]);   /* giro que pone a Toromocho de frente */
+const REDUCED=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function Globe(cv,o){
+  o=Object.assign({hud:true,rings:true,label:false,speed:0.0032,fps:30},o||{});let last=0;
+  const ctx=cv.getContext('2d');let W=0,H=0,dpr=1,rot=1.5,t0=performance.now();
+  function size(){dpr=window.devicePixelRatio||1;const r=cv.getBoundingClientRect();W=Math.max(60,r.width);H=Math.max(60,r.height);cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);}
+  size();window.addEventListener('resize',size);
+  const tilt=-0.38,ct=Math.cos(tilt),st=Math.sin(tilt);
+  const P=(v,ca,sa)=>{const x=v[0]*ca-v[2]*sa,z=v[0]*sa+v[2]*ca;return [x,v[1]*ct-z*st,v[1]*st+z*ct];};
+  function ring(cx,cy,R,rx,ry,ang,ph,front,col,sat){
+    ctx.save();ctx.translate(cx,cy);ctx.rotate(ang);ctx.strokeStyle=col;ctx.lineWidth=1.1;ctx.beginPath();
+    for(let k=0;k<=120;k++){const th=Math.PI*(front?k/120:1+k/120);const x=rx*Math.cos(th),y=ry*Math.sin(th);k?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();
+    if(sat){const th=ph%(2*Math.PI),isF=Math.sin(th)>=0;if(isF===front){const x=rx*Math.cos(th),y=ry*Math.sin(th);
+      const g=ctx.createRadialGradient(x,y,0,x,y,7);g.addColorStop(0,'#fff');g.addColorStop(.35,col);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();}}
+    ctx.restore();}
+  function frame(now){
+    if(window.C3D_PAUSE||document.hidden||now-last<1000/o.fps){if(!REDUCED)requestAnimationFrame(frame);return;}last=now;
+    const t=Math.max(0,(now-t0)/1000);if(o.lock){rot=LOCK+(REDUCED?0:0.95*Math.sin(t*0.22));}else rot+=REDUCED?0:o.speed;ctx.clearRect(0,0,W,H);
+    const cx=W*(o.cx||.5),cy=H/2,R=Math.min(W,H)*(o.hud?0.30:0.40),ca=Math.cos(rot),sa=Math.sin(rot);
+    /* halo */
+    let g=ctx.createRadialGradient(cx,cy,R*.6,cx,cy,R*1.9);g.addColorStop(0,'rgba(255,122,26,.30)');g.addColorStop(.45,'rgba(34,211,238,.10)');g.addColorStop(1,'transparent');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    if(o.rings){ring(cx,cy,R,R*1.55,R*.42,-.42,t*.9,false,'rgba(34,211,238,.35)',true);ring(cx,cy,R,R*1.32,R*.30,.55,t*1.3+2,false,'rgba(255,122,26,.40)',true);}
+    /* esfera */
+    g=ctx.createRadialGradient(cx-R*.35,cy-R*.35,R*.1,cx,cy,R);g.addColorStop(0,'#0b2c52');g.addColorStop(.75,'#04142a');g.addColorStop(1,'#020a18');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(34,211,238,.55)';ctx.lineWidth=1.2;ctx.shadowColor='#22d3ee';ctx.shadowBlur=14;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.stroke();ctx.shadowBlur=0;
+    /* retícula */
+    ctx.fillStyle='rgba(56,189,248,.22)';
+    for(const v of GRAT){const p=P(v,ca,sa);if(p[2]>0)ctx.fillRect(cx+R*p[0],cy-R*p[1],.9,.9);}
+    /* continentes */
+    const ds=Math.max(1,R/85);
+    for(const v of LAND){const p=P(v,ca,sa);if(p[2]>-.05){const a=.25+.75*Math.max(0,p[2]);ctx.fillStyle=`rgba(94,234,212,${a.toFixed(2)})`;ctx.fillRect(cx+R*p[0]-ds/2,cy-R*p[1]-ds/2,ds,ds);}}
+    /* terminador / brillo */
+    g=ctx.createRadialGradient(cx+R*.5,cy+R*.4,R*.2,cx,cy,R*1.05);g.addColorStop(0,'rgba(255,122,26,.0)');g.addColorStop(.85,'rgba(255,122,26,.10)');g.addColorStop(1,'rgba(255,122,26,.35)');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fill();
+    /* sitio: mina Toromocho */
+    const s=P(SITE,ca,sa);
+    if(s[2]>0){const x=cx+R*s[0],y=cy-R*s[1],pu=(t*1.2)%1;
+      ctx.strokeStyle=`rgba(255,122,26,${(1-pu).toFixed(2)})`;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(x,y,3+pu*R*.22,0,7);ctx.stroke();
+      ctx.fillStyle='#ffb36b';ctx.shadowColor='#ff7a1a';ctx.shadowBlur=12;ctx.beginPath();ctx.arc(x,y,Math.max(2,R*.03),0,7);ctx.fill();ctx.shadowBlur=0;
+      if(o.label){ctx.strokeStyle='rgba(255,122,26,.7)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-R*.55,y+R*.55);ctx.lineTo(x-R*.95,y+R*.55);ctx.stroke();
+        ctx.fillStyle='#ffb36b';ctx.font='600 10px JetBrains Mono,monospace';ctx.fillText('MINA TOROMOCHO',x-R*.95,y+R*.55-18);ctx.fillStyle='rgba(255,179,107,.75)';ctx.font='500 9px JetBrains Mono,monospace';ctx.fillText('11°36′S · 76°08′W',x-R*.95,y+R*.55-6);}}
+    if(o.rings){ring(cx,cy,R,R*1.55,R*.42,-.42,t*.9,true,'rgba(34,211,238,.75)',true);ring(cx,cy,R,R*1.32,R*.30,.55,t*1.3+2,true,'rgba(255,122,26,.85)',true);}
+    /* HUD */
+    if(o.hud){ctx.save();ctx.translate(cx,cy);
+      ctx.rotate(t*.15);ctx.strokeStyle='rgba(34,211,238,.35)';ctx.lineWidth=1;
+      for(let k=0;k<72;k++){const a=k*Math.PI/36,r1=R*1.78,r2=r1+(k%6?4:10);ctx.beginPath();ctx.moveTo(r1*Math.cos(a),r1*Math.sin(a));ctx.lineTo(r2*Math.cos(a),r2*Math.sin(a));ctx.stroke();}
+      ctx.rotate(-t*.4);ctx.strokeStyle='rgba(34,211,238,.6)';ctx.lineWidth=2;
+      [[0,.7],[1.6,2.1],[3.4,4.3],[5.0,5.5]].forEach(a=>{ctx.beginPath();ctx.arc(0,0,R*1.95,a[0],a[1]);ctx.stroke();});
+      ctx.strokeStyle='rgba(255,122,26,.55)';ctx.lineWidth=1.5;ctx.rotate(t*.7);
+      [[0.3,1.1],[2.6,3.0],[4.4,5.6]].forEach(a=>{ctx.beginPath();ctx.arc(0,0,R*1.68,a[0],a[1]);ctx.stroke();});
+      ctx.restore();}
+    if(!REDUCED)requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const ST={plan:'',collar:[],cert:[],topo:'',sust:'',out:'',fmt_collar:'CSV',fmt_cert:'CSV',modo_cert:'Masiva',outDir:''};
+const api=()=>window.pywebview&&window.pywebview.api;
+function seg(id,key){$(id).querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ST[key]=b.dataset.v;paint();save();}));}
+seg('seg-fc','fmt_collar');seg('seg-fct','fmt_cert');seg('seg-mc','modo_cert');
+function setPath(id,v){const e=$(id);e.textContent=v||'sin seleccionar';e.classList.toggle('empty',!v);}
+function list(id,arr,key){$(id).innerHTML=arr.length?arr.map((p,i)=>`<div class="it"><span>✦ ${esc(p)}</span><a data-rm="${key}" data-i="${i}">✕</a></div>`).join(''):'<div class="path empty">sin seleccionar</div>';}
+function paint(){
+  [['seg-fc','fmt_collar'],['seg-fct','fmt_cert'],['seg-mc','modo_cert']].forEach(([id,k])=>$(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===ST[k])));
+  setPath('p-plan',ST.plan);setPath('p-topo',ST.topo);setPath('p-sust',ST.sust);setPath('p-out',ST.out);
+  list('l-collar',ST.collar,'collar');list('l-cert',ST.cert,'cert');
+  $('n-cert').textContent=ST.cert.length?`${ST.cert.length} elemento(s) cargado(s) · ${ST.fmt_cert} · carga ${ST.modo_cert.toLowerCase()}`:'';
+  $('cert-box').classList.toggle('dis',!$('validar_cert').checked);$('topo-box').classList.toggle('dis',!$('cargar_topo').checked);
+  $('b-cert-folder').style.display=ST.modo_cert==='Masiva'?'':'none';}
+const FIELDS=['tol_plan','tol_len','tol_cert','dec','tol_dup','topo_eq','topo_capas','topo_max','proyecto','autor','pair_ids','reports','offline','validar_cert','cargar_topo'];
+function params(){const p=Object.assign({},ST);FIELDS.forEach(f=>{const e=$(f);p[f]=e.type==='checkbox'?e.checked:e.value;});p.cliente='Minera Chinalco Perú S.A.';return p;}
+function save(){if(api())api().save_config(params());}
+document.addEventListener('change',e=>{if(FIELDS.includes(e.target.id)){paint();save();}});
+document.addEventListener('click',async e=>{
+  const rm=e.target.closest('[data-rm]');if(rm){ST[rm.dataset.rm].splice(+rm.dataset.i,1);paint();save();return;}
+  const cl=e.target.closest('[data-clear]');if(cl){const k=cl.dataset.clear;ST[k]=Array.isArray(ST[k])?[]:'';paint();save();return;}
+  const pk=e.target.closest('[data-pick]');if(!pk||!api())return;const w=pk.dataset.pick;let r=[];
+  if(w==='plan'){r=await api().pick('file','Excel',false);if(r.length)ST.plan=r[0];}
+  else if(w==='collar'){if(ST.fmt_collar==='PDF'){r=await api().pick('file','PDF',true);if(r.length)ST.collar=r;}else{r=await api().pick('file',ST.fmt_collar,false);if(r.length)ST.collar=[r[0]];}}
+  else if(w==='cert'){const multi=ST.modo_cert==='Masiva';r=await api().pick('file',ST.fmt_cert,multi);if(r.length)ST.cert=multi?ST.cert.concat(r.filter(x=>!ST.cert.includes(x))):[r[0]];}
+  else if(w==='cert-folder'){r=await api().pick('folder');if(r.length&&!ST.cert.includes(r[0]))ST.cert.push(r[0]);}
+  else if(w==='topo'){r=await api().pick('file','DXF',false);if(r.length)ST.topo=r[0];}
+  else if(w==='sust'){r=await api().pick('file','SUST',false);if(r.length)ST.sust=r[0];}
+  else if(w==='out'){r=await api().pick('folder');if(r.length)ST.out=r[0];}
+  paint();save();});
+/* -------- consola y avance -------- */
+function line(l){const m=l.match(/^\[(.*?)\]\s?(.*)$/);const t=m?m[1]:'',x=m?m[2]:l;
+  const k=/ERROR|SIN DATOS|SIN TEXTO|Traceback/.test(x)?'er':(/Aviso|AVISO|emparejado|error de copiado/.test(x)?'wa':(/^---|generad|✓|cargad|listo/i.test(x)?'ok':(/^◆/.test(x)?'hd':'')));
+  const c=$('console');c.insertAdjacentHTML('beforeend',`<div><span class="t">${esc(t)}</span> <span class="${k}">${esc(x)}</span></div>`);c.scrollTop=c.scrollHeight;
+  const s=x.match(/\[(\d)\/5\]/);if(s)stepTo(+s[1]);}
+function stepTo(n){for(let i=1;i<=5;i++)$('s'+i).classList.toggle('on',i<=n);const W=$('s5').offsetLeft-$('s1').offsetLeft;$('bar').style.width=(W*(n-1)/4)+'px';}
+function status(col,big,s){$('status').style.color=col;$('st-big').textContent=big;$('st-s').textContent=s;$('pill').style.color=col;$('pill-t').textContent=big.toUpperCase();}
+const K=(l,v,s,c)=>`<div class="kpi ${c||''}"><div class="l">${l}</div><div class="v">${v}</div><div class="s">${s||''}</div></div>`;
+function kpis(r){r=r||{};const f=v=>v==null?'—':v;
+  $('kpis').innerHTML=K('SONDAJES EVALUADOS',f(r.evaluados),'programa ∪ collar')+K('CONFORMES',f(r.conformes),r.sustento?`+ ${r.sustento} con sustento`:'dentro de tolerancia','ok')+
+   K('OBSERVADOS',f(r.observados),'longitud / plataforma / ID','wa')+K('NO CONFORMES',f(r.no_conformes),'fuera de tolerancia / sin programa','ba')+
+   K('PENDIENTES',f(r.pendientes),'sin collar / sin DDHID','in')+K('CONFORMES C/ SUSTENTO',f(r.sustento),'aceptados con sustento','su')+
+   K('COPIADO VS CERTIFICADOS',r.has_cert?`${r.cert_ok}`:'—',r.has_cert?`${r.cert_bad} con diferencias · ${r.cert_sin} sin certificado`:'no evaluado',r.has_cert&&r.cert_bad?'ba':'ok')+
+   K('DESV. 2D MÁXIMA',r.desv2d_max==null?'—':r.desv2d_max.toFixed(2),'metros vs programa');}
+window.C3D={log:line,
+  done:r=>{$('go').disabled=false;stepTo(5);kpis(r);ST.outDir=r.out_dir;
+    const bad=r.no_conformes+(r.cert_bad||0);status(bad?'var(--bad)':(r.observados?'var(--warn)':'var(--ok)'),'Validación completada',
+      `${r.evaluados} sondajes · ${r.no_conformes} no conformes · ${r.observados} observados`+(r.has_cert?` · ${r.cert_bad} errores de copiado`:'')+` · salida: ${r.out_dir}`);
+    const col={HTML:'var(--cy)',XLSX:'var(--ok)',DOCX:'var(--cy2)',PPTX:'var(--org)',LOG:'var(--info)'};
+    $('deliv').innerHTML=r.files.map(f=>`<div class="dl"><div class="ic" style="color:${col[f.tag]}">${f.tag}</div><div class="n">${esc(f.name)}</div><button class="b sm" data-open="${esc(f.path)}">Abrir</button></div>`).join('');},
+  fail:m=>{$('go').disabled=false;line('[ERROR] '+m);status('var(--bad)','Error en la validación',String(m).split('\n')[0]);}};
+document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o&&api())api().open_path(o.dataset.open);});
+$('open-dir').addEventListener('click',()=>{if(ST.outDir||ST.out)api().open_path(ST.outDir||ST.out);});
+$('clr').addEventListener('click',()=>{$('console').innerHTML='';});
+$('go').addEventListener('click',async()=>{if(!api())return;$('console').innerHTML='';stepTo(1);kpis();
+  status('var(--cy)','Validando…','Leyendo entradas y ejecutando controles');$('go').disabled=true;
+  const r=await api().start(params());if(!r.ok){$('go').disabled=false;status('var(--warn)','Faltan datos',r.msg);line('[--:--:--] Aviso: '+r.msg);}});
+/* -------- inicio -------- */
+function tick(){const d=new Date();try{$('clk').textContent=d.toLocaleTimeString('es-PE',{timeZone:'America/Lima',hour12:false});
+  $('clkd').textContent='LIMA · '+d.toLocaleDateString('es-PE',{timeZone:'America/Lima',day:'2-digit',month:'short',year:'numeric'}).toUpperCase();}catch(e){$('clk').textContent=d.toTimeString().slice(0,8);}}
+tick();setInterval(tick,1000);
+Globe($('g-mini'),{fps:12,hud:false,rings:true,lock:true});Globe($('g-hero'),{fps:30,hud:true,rings:true,label:true,lock:true});
+kpis();paint();
+async function boot(){const a=api();if(!a)return;const inf=await a.info();$('ver').textContent=$('ver2').textContent='v'+inf.version;
+  const c=await a.load_config();if(c&&Object.keys(c).length){['plan','topo','sust','out','fmt_collar','fmt_cert','modo_cert'].forEach(k=>{if(c[k]!=null)ST[k]=c[k];});
+    ['collar','cert'].forEach(k=>{if(Array.isArray(c[k]))ST[k]=c[k];});FIELDS.forEach(f=>{if(c[f]!=null){const e=$(f);if(e.type==='checkbox')e.checked=!!c[f];else e.value=c[f];}});paint();}
+  line('[--:--:--] ◆ COLLAR·3D '+$('ver').textContent+' · motor de validación listo');
+  line('[--:--:--] Selecciona el Plan DDH (01), el collar master (02), los certificados (03) y la carpeta de salida (06).');}
+window.addEventListener('pywebviewready',boot);
+</script></body></html>
