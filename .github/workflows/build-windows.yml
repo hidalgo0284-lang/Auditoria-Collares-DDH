@@ -1,0 +1,52 @@
+name: Compilar COLLAR3D (Windows)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+
+      - name: Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+
+      - name: Prueba del motor (sin interfaz)
+        run: python -c "import sys; sys.path.insert(0, 'app'); import collar3d_engine, main; print('motor OK')"
+
+      - name: Compilar ejecutable
+        run: pyinstaller --noconfirm --clean collar3d.spec
+
+      - name: Comprimir
+        shell: pwsh
+        run: Compress-Archive -Path dist/COLLAR3D.exe -DestinationPath dist/COLLAR3D-windows.zip
+
+      - name: Publicar artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: COLLAR3D-windows
+          path: dist/COLLAR3D.exe
+          retention-days: 30
+
+      - name: Publicar versión (solo con etiqueta v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/COLLAR3D-windows.zip
+          generate_release_notes: true
