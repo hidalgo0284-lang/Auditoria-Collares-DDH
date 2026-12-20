@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+# datos de proyecto: no subir al repositorio
+*.csv
+*.xlsx
+*.xls
+*.pdf
+*.dxf
+salida/
